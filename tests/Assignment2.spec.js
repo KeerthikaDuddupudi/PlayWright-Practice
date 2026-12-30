@@ -53,3 +53,46 @@ test('Documentation',async({page})=>{
     console.log(await page.title());
 
 });
+
+//Task 5
+test('subscription',async({page})=>{
+    await page.goto("https://automationexercise.com/");
+    const bottom=page.getByText("Copyright © 2021 All rights reserved",{exact : true});
+    await bottom.scrollIntoViewIfNeeded();
+    const subscribe=page.locator("#susbscribe_email");
+    await subscribe.fill("student@example.com");
+    await page.locator("#subscribe").click();
+    await expect(page.getByText("You have been successfully subscribed!")).toBeVisible();   
+
+});
+
+//Task6
+test('Navigation',async({page})=>{
+    await page.goto("https://automationexercise.com/");
+    await expect(page.getByText("Category")).toBeVisible();
+    await page.locator("a[href='#Women']").click();
+    await page.locator("a[href='/category_products/1']").click();
+    await expect(page).toHaveURL(/category_products\/1/);
+    await expect(page.getByText("Women - ")).toBeVisible();
+    await page.locator("a[href='#Men']").click();
+    await page.locator("a[href='/category_products/6']").click();
+    await expect(page).toHaveURL(/category_products\/6/);
+    await expect(page.getByText("Men - ")).toBeVisible();
+    await expect(page.locator(".features_items .product-image-wrapper").first()).toBeVisible();
+
+});
+
+//Task 7
+
+test('Search Products',async({page})=>{
+await page.goto("https://automationexercise.com/products");
+const search=page.locator("#search_product");
+await search.fill("top");
+await page.locator("#submit_search").click();
+await expect(page.getByText("Searched Products")).toBeVisible();
+const items=page.locator("#cartModal");
+console.log(items.count());
+
+
+
+});
