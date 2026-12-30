@@ -40,31 +40,41 @@ test('registration',async({page})=>{
     const email="test@gmail.com";
     const gender="Female";
     const mobile="1234567890";
-    const dob="10 May 2006";
+    const dob="10 May,2006";
     const subject=["Maths", "English", "Physics"];
-    const hobbies="Sports";
+    const hobbies=["Sports"];
     const address="Bhimavaram";
     const state="NCR";
     const city="Delhi";
     await page.getByPlaceholder("First Name").fill(name);
+    await page.getByPlaceholder("Last Name").fill(lastname);
     await page.locator("#userEmail").fill(email);
     await page.getByText(gender).check();
     await page.getByPlaceholder("Mobile Number").fill(mobile);
-    await page.locator("#dateOfBirthInput").fill(dob);
-    for(let i = 0; i < subject.length; i++) {
+    await page.locator("#dateOfBirthInput").click();
+    await page.locator(".react-datepicker__year-select").selectOption("2006");
+    await page.locator(".react-datepicker__month-select").selectOption("4");
+    await page.locator(".react-datepicker__day--010:not(.react-datepicker__day--outside-month)").click();
+   for(let i=0;i<subject.length;i++){
     await page.locator("#subjectsInput").fill(subject[i]);
-    await page.keyboard.press("Enter");
-}
+    const suggestion=page.getByRole('option',{ name: subject[i] });
+    await expect(suggestion).toBeVisible();
+    await suggestion.click();
+   }
+await page.locator("#subjectsInput").press("Escape");
+    for(let i=0;i<hobbies.length;i++){
+     await page.getByRole('checkbox',{ name: hobbies[i] }).check();
+    }
     
-    await page.getByText(hobbies).check();
     await page.getByPlaceholder("Current Address").fill(address);
     await page.locator("#react-select-3-input").fill(state);
     await page.keyboard.press('Enter');
 
     await page.locator("#react-select-4-input").fill(city);
     await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Submit' }).click();
+    await page.getByRole('button',{ name: 'Submit' }).click();
     const output=page.locator(".table-responsive");
+    await expect(output).toBeVisible();
     await expect(output).toContainText(name);
     await expect(output).toContainText(lastname);
     await expect(output).toContainText(email);
@@ -73,8 +83,12 @@ test('registration',async({page})=>{
     await expect(output).toContainText(dob);
    for(let i=0;i<subject.length;i++){
     await expect(output).toContainText(subject[i]);
+
    }
-    await expect(output).toContainText(hobbies);
+   for(let i=0;i<hobbies.length;i++){
+    await expect(output).toContainText(hobbies[i]);
+   }
+    
     await expect(output).toContainText(address);
     await expect(output).toContainText(state);
     await expect(output).toContainText(city);
